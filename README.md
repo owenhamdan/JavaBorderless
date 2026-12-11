@@ -119,10 +119,74 @@ Services throw subclasses of `BorderlessException` when a business rule is broke
 | `com.borderless.dto` | Request and response records, with Bean Validation on the requests |
 | `com.borderless.exception` | `BorderlessException` hierarchy and `GlobalExceptionHandler` |
 | `com.borderless.config` | `EngineConfig`, which provides the engine as a Spring bean |
+| `com.borderless.web` | Page controllers for the Thymeleaf interface (role 04); see below |
 
 ### Tests and coverage
 
 `CandidateServiceTest`, `JobServiceTest` and `AssessmentServiceTest` are Mockito unit tests for the service layer; they start no server or database. `ApiControllerTest` is an integration test that sends requests through MockMvc. Run `mvn test`, then open `target/site/jacoco/index.html` for the JaCoCo coverage report.
+
+## Web interface (role 04)
+
+Run the app with `mvn spring-boot:run` and open `http://localhost:8080`. The pages are plain server-rendered HTML (Thymeleaf templates and one stylesheet), so they work without JavaScript and need no build step.
+
+| Page | Address | What it does |
+| --- | --- | --- |
+| Home | `/` | Pick a candidate and a job to check; explains the three decisions |
+| Check eligibility | `/assessment?candidateId=2&jobId=1` | The decision with one reason per rule, next to the candidate's profile and the job's requirements. The choice is in the address, so a result can be reloaded or shared |
+| Candidates | `/candidates` | Every candidate |
+| One candidate | `/candidates/{id}` | The candidate checked against every job, best outcome first |
+| Add a candidate | `/candidates/new` | Form; lists are typed with commas, for example `ES, PT` |
+| Jobs | `/jobs`, `/jobs?country=ES` | Every job, or the jobs in one country |
+| One job | `/jobs/{id}` | The job checked against every candidate, best outcome first |
+| Add a job | `/jobs/new` | Form with a tick box for visa sponsorship |
+
+The pages sit on top of the same service layer as the REST API and reuse its DTOs, so both always agree:
+
+- A form is turned into the API's own request DTO (`CreateCandidateRequest`, `CreateJobRequest`) and checked with the Bean Validation rules written on it. The pages cannot accept anything the API would refuse.
+- A result is built from `AssessmentResponse`, the object the API returns as JSON.
+
+### Design
+
+| Package | Contents | Why it is separate |
+| --- | --- | --- |
+| `com.borderless.web` | `AssessmentPageController`, `CandidatePageController`, `JobPageController` | Thin controllers, one per area of the site. They hold no business rules |
+| `com.borderless.web.form` | `RequestForm<R>` (interface), `CandidateForm`, `JobForm`, `FormValidator` | What the user typed. Each form implements `RequestForm` and knows how to become a request DTO; `FormValidator` works with any `RequestForm`, so a new form needs no new validation code |
+| `com.borderless.web.view` | `Outcome` (enum), `AssessmentView`, `ReasonView`, `OutcomeSummary`, `Countries` | What a page shows. `Outcome` gives each engine `Status` its label, symbol and colour; the templates contain no decisions of their own |
+| `com.borderless.web.error` | `ErrorPageSupport` (abstract), `PageExceptionHandler`, `UnknownPageHandler` | Turns exceptions into HTML error pages. Both handlers extend `ErrorPageSupport`, which builds the page the same way every time |
+
+Form fields are private with getters and setters because Spring fills them from the request; view objects are immutable records.
+
+### Errors on the pages
+
+A person in a browser never sees JSON or a stack trace. `PageExceptionHandler` (`@ControllerAdvice`) only applies to the page controllers and runs before `GlobalExceptionHandler`, which keeps answering `/api` in JSON.
+
+| Situation | Result |
+| --- | --- |
+| Form input breaks a validation rule | 400; the form is shown again with what was typed and a message under each field |
+| Candidate name or job title already exists (`DuplicateResourceException`) | 409; the form is shown again with the message on that field |
+| Only a candidate or only a job chosen on the check page | 400; the form asks for the missing one |
+| Unknown candidate or job id (`ResourceNotFoundException`) | 404 page naming the missing record |
+| An id that is not a number, for example `/candidates/abc` | 400 page |
+| An address that does not exist | 404 page; under `/api` it stays a JSON error |
+| Anything unexpected | 500 page; the details are logged, not shown |
+
+Text typed by users is always HTML-escaped by Thymeleaf.
+
+### Tests (role 04)
+
+Run `mvn test`. The interface adds three kinds of test:
+
+| Kind | Classes | What they show |
+| --- | --- | --- |
+| Unit tests, no Spring | `ListInputTest`, `CandidateFormTest`, `JobFormTest`, `FormValidatorTest`, `OutcomeTest`, `ReasonViewTest`, `AssessmentViewTest`, `OutcomeSummaryTest`, `CountriesTest`, `PageExceptionHandlerTest`, `UnknownPageHandlerTest` | The logic of each class on its own: parsing, validation messages, sorting, status mapping, which exception gives which error page |
+| Unit tests with Mockito | `AssessmentPageControllerTest`, `CandidatePageControllerTest`, `JobPageControllerTest` | Each controller's decisions with mocked services: redirect after saving, 400 and 409 handling, nothing saved when the form is invalid |
+| Integration tests | `WebInterfaceTest`, `UserJourneyTest`, `FullStackIntegrationTest` | The parts working together, described below |
+
+- `WebInterfaceTest` sends requests through MockMvc and renders the real templates on the real H2 database. It checks all nine pairs of seed candidates and jobs, every form path and every error page.
+- `UserJourneyTest` uses HtmlUnit as a browser: it follows links, fills in the real HTML forms and reads the result. A field name that does not match its controller fails here.
+- `FullStackIntegrationTest` starts the application on a free port and uses real HTTP. It checks that the page and the REST API give the same decision for every seed pair, and that a candidate added on a page can be read through the API and assessed against a job added through the API.
+
+The first two are rolled back after each test. The third commits over real HTTP, so it deletes what it created.
 
 ## Deployment (role 03)
 

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Add a candidate')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('candidates')}"></header>
+
+<main id="main" class="page page--narrow">
+    <h1 class="page-title">Add a candidate</h1>
+
+    <form class="form" th:action="@{/candidates}" th:object="${candidateForm}" method="post" novalidate>
+        <p class="form__problem" role="alert" th:if="${#fields.hasAnyErrors()}">
+            The candidate was not saved. Fix the marked fields and try again.
+        </p>
+        <p class="field__error" th:each="problem : ${#fields.globalErrors()}" th:text="${problem}">Problem</p>
+
+        <div class="field">
+            <label for="fullName">Full name</label>
+            <input type="text" th:field="*{fullName}" maxlength="100" autocomplete="off" required
+                   th:errorclass="is-invalid">
+            <p class="field__error" th:each="problem : ${#fields.errors('fullName')}" th:text="${problem}">must not be blank</p>
+        </div>
+
+        <div class="field field--short">
+            <label for="citizenship">Citizenship</label>
+            <p class="field__hint" id="citizenship-hint">Two-letter country code, for example ES for Spain.</p>
+            <input type="text" th:field="*{citizenship}" list="country-options" autocomplete="off" required
+                   aria-describedby="citizenship-hint" th:errorclass="is-invalid">
+            <p class="field__error" th:each="problem : ${#fields.errors('citizenship')}" th:text="${problem}">must be a two-letter country code</p>
+        </div>
+
+        <div class="field">
+            <label for="workRights">Can already work in</label>
+            <p class="field__hint" id="workRights-hint">Countries where they have the right to work today.
+                Country codes separated by commas, for example ES, PT. Leave empty if there are none.</p>
+            <input type="text" th:field="*{workRights}" autocomplete="off"
+                   aria-describedby="workRights-hint" th:errorclass="is-invalid">
+            <p class="field__error" th:each="problem : ${#fields.errors('workRights')}" th:text="${problem}">must be a two-letter country code</p>
+        </div>
+
+        <div class="field">
+            <label for="visaPathways">Visa pathways</label>
+            <p class="field__hint" id="visaPathways-hint">Countries where a visa route has been identified but not
+                yet approved. Country codes separated by commas.</p>
+            <input type="text" th:field="*{visaPathways}" autocomplete="off"
+                   aria-describedby="visaPathways-hint" th:errorclass="is-invalid">
+            <p class="field__error" th:each="problem : ${#fields.errors('visaPathways')}" th:text="${problem}">must be a two-letter country code</p>
+        </div>
+
+        <div class="field">
+            <label for="skills">Skills</label>
+            <p class="field__hint" id="skills-hint">Separated by commas, for example Java, SQL.</p>
+            <input type="text" th:field="*{skills}" autocomplete="off"
+                   aria-describedby="skills-hint" th:errorclass="is-invalid">
+            <p class="field__error" th:each="problem : ${#fields.errors('skills')}" th:text="${problem}">size must be between 0 and 50</p>
+        </div>
+
+        <div class="form__actions">
+            <button class="button" type="submit">Add candidate</button>
+            <a th:href="@{/candidates}">Cancel</a>
+        </div>
+
+        <datalist th:replace="~{fragments/parts :: countryOptions}"></datalist>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

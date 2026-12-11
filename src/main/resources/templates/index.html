@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Know where you can work')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+
+<main id="main" class="page">
+    <section class="hero">
+        <div class="hero__text">
+            <h1>Know where you can work.</h1>
+            <p class="lead">Check a candidate against a job before anyone applies. Borderless looks at work
+                rights, visa sponsorship and skills, and explains every decision.</p>
+            <form th:replace="~{fragments/parts :: checkForm(null, null, false, false)}"></form>
+        </div>
+        <div class="hero__picture">
+            <div th:replace="~{fragments/parts :: crossing('Candidate', null, 'Opportunity', null, 'eligible', '✓')}"></div>
+        </div>
+    </section>
+
+    <section class="section" aria-labelledby="outcomes-title">
+        <h2 id="outcomes-title">Three possible decisions</h2>
+        <div class="outcomes">
+            <div class="outcome outcome--eligible">
+                <span class="badge badge--eligible"><span class="badge__symbol" aria-hidden="true">✓</span><span class="badge__label">Eligible</span></span>
+                <p>The candidate already has the right to work in the job's country and has every required skill.</p>
+            </div>
+            <div class="outcome outcome--conditional">
+                <span class="badge badge--conditional"><span class="badge__symbol" aria-hidden="true">!</span><span class="badge__label">Conditionally eligible</span></span>
+                <p>The candidate has a visa pathway to the country, the employer offers sponsorship and the skills
+                    match. The job is open to them once the visa is approved.</p>
+            </div>
+            <div class="outcome outcome--ineligible">
+                <span class="badge badge--ineligible"><span class="badge__symbol" aria-hidden="true">×</span><span class="badge__label">Ineligible</span></span>
+                <p>There is no route to work in the country, the employer does not offer the sponsorship a visa
+                    needs, or a required skill is missing.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section split">
+        <div aria-labelledby="home-candidates">
+            <div class="section__head">
+                <h2 id="home-candidates">Candidates</h2>
+                <a th:href="@{/candidates/new}">Add a candidate</a>
+            </div>
+            <ul class="link-list">
+                <li th:each="candidate : ${candidates}">
+                    <a th:href="@{/candidates/{id}(id=${candidate.id})}" th:text="${candidate.fullName}">Lucia Martin</a>
+                    <span th:text="'Citizen of ' + ${@countries.name(candidate.citizenship)}">Citizen of Spain</span>
+                </li>
+                <li class="none" th:if="${#lists.isEmpty(candidates)}">No candidates yet.</li>
+            </ul>
+        </div>
+        <div aria-labelledby="home-jobs">
+            <div class="section__head">
+                <h2 id="home-jobs">Jobs</h2>
+                <a th:href="@{/jobs/new}">Add a job</a>
+            </div>
+            <ul class="link-list">
+                <li th:each="job : ${jobs}">
+                    <a th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}">Junior Java Developer</a>
+                    <span th:text="${job.employer} + ', ' + ${@countries.name(job.country)}">Retiro Software, Spain</span>
+                </li>
+                <li class="none" th:if="${#lists.isEmpty(jobs)}">No jobs yet.</li>
+            </ul>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

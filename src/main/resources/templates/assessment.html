@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${result != null} ? ${result.outcome.label + ': ' + result.candidateName + ' for ' + result.jobTitle} : 'Check eligibility')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('check')}"></header>
+
+<main id="main" class="page">
+    <h1 class="page-title">Check eligibility</h1>
+
+    <form th:replace="~{fragments/parts :: checkForm(${candidateId}, ${jobId}, ${candidateMissing}, ${jobMissing})}"></form>
+
+    <p class="empty" th:if="${result == null and candidateMissing == null}">
+        Choose a candidate and a job. The decision appears here with the reason behind it.
+    </p>
+
+    <section class="verdict" th:if="${result != null}" th:classappend="'verdict--' + ${result.outcome.cssClass}"
+             aria-labelledby="verdict-title">
+        <div th:replace="~{fragments/parts :: crossing(${result.candidateName}, 'Citizen of ' + ${@countries.name(candidate.citizenship)},
+                ${result.jobTitle}, ${result.employer} + ', ' + ${@countries.name(result.country)},
+                ${result.outcome.cssClass}, ${result.outcome.symbol})}"></div>
+
+        <div class="verdict__text">
+            <h2 id="verdict-title" class="verdict__status" th:text="${result.outcome.label}">Conditionally eligible</h2>
+            <p class="verdict__summary" th:text="${result.outcome.summary}">Subject to visa approval.</p>
+        </div>
+
+        <div class="verdict__why">
+            <h3>Why</h3>
+            <ul th:replace="~{fragments/parts :: reasons(${result.reasons})}"></ul>
+        </div>
+    </section>
+
+    <section class="section split" th:if="${result != null}">
+        <div>
+            <div class="section__head">
+                <h2 th:text="${candidate.fullName}">Diego Ramirez</h2>
+                <a th:href="@{/candidates/{id}(id=${candidate.id})}">See every job for this candidate</a>
+            </div>
+            <dl class="facts">
+                <dt>Citizenship</dt>
+                <dd th:text="${@countries.label(candidate.citizenship)}">Mexico (MX)</dd>
+                <dt>Can already work in</dt>
+                <dd><span th:replace="~{fragments/parts :: countries(${candidate.workRights})}"></span></dd>
+                <dt>Visa pathways</dt>
+                <dd><span th:replace="~{fragments/parts :: countries(${candidate.visaPathways})}"></span></dd>
+                <dt>Skills</dt>
+                <dd><span th:replace="~{fragments/parts :: tags(${candidate.skills})}"></span></dd>
+            </dl>
+        </div>
+        <div>
+            <div class="section__head">
+                <h2 th:text="${job.title}">Junior Java Developer</h2>
+                <a th:href="@{/jobs/{id}(id=${job.id})}">See every candidate for this job</a>
+            </div>
+            <dl class="facts">
+                <dt>Employer</dt>
+                <dd th:text="${job.employer}">Retiro Software</dd>
+                <dt>Country</dt>
+                <dd th:text="${@countries.label(job.country)}">Spain (ES)</dd>
+                <dt>Visa sponsorship</dt>
+                <dd th:text="${job.sponsors} ? 'Offered' : 'Not offered'">Offered</dd>
+                <dt>Required skills</dt>
+                <dd><span th:replace="~{fragments/parts :: tags(${job.requiredSkills})}"></span></dd>
+            </dl>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

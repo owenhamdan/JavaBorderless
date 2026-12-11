@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${candidate.fullName})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('candidates')}"></header>
+
+<main id="main" class="page">
+    <p th:replace="~{fragments/layout :: notice}"></p>
+
+    <p class="back"><a th:href="@{/candidates}">All candidates</a></p>
+    <h1 class="page-title" th:text="${candidate.fullName}">Lucia Martin</h1>
+
+    <dl class="facts facts--wide">
+        <dt>Citizenship</dt>
+        <dd th:text="${@countries.label(candidate.citizenship)}">Spain (ES)</dd>
+        <dt>Can already work in</dt>
+        <dd><span th:replace="~{fragments/parts :: countries(${candidate.workRights})}"></span></dd>
+        <dt>Visa pathways</dt>
+        <dd><span th:replace="~{fragments/parts :: countries(${candidate.visaPathways})}"></span></dd>
+        <dt>Skills</dt>
+        <dd><span th:replace="~{fragments/parts :: tags(${candidate.skills})}"></span></dd>
+    </dl>
+
+    <section class="section" aria-labelledby="results-title">
+        <h2 id="results-title" th:text="'Where ' + ${candidate.fullName} + ' can work'">Where Lucia Martin can work</h2>
+
+        <p class="empty" th:if="${summary.total() == 0}">
+            There are no jobs to check yet. <a th:href="@{/jobs/new}">Add a job</a> to see a decision here.
+        </p>
+
+        <p class="summary" th:unless="${summary.total() == 0}">
+            <span th:text="${summary.total()} + (${summary.total() == 1} ? ' job checked: ' : ' jobs checked: ')">3 jobs checked: </span>
+            <span class="summary__count summary__count--eligible" th:text="${summary.eligible} + ' eligible'">1 eligible</span>,
+            <span class="summary__count summary__count--conditional" th:text="${summary.conditional} + ' conditionally eligible'">0 conditionally eligible</span>,
+            <span class="summary__count summary__count--ineligible" th:text="${summary.ineligible} + ' ineligible'">2 ineligible</span>.
+        </p>
+
+        <ol th:replace="~{fragments/parts :: resultRows(${assessments}, true)}"></ol>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

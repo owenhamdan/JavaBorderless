@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Reusable pieces of the pages:
+    badge(outcome)            the coloured decision label
+    reasons(reasons)          the engine's reasons, one line per rule
+    crossing(...)             the candidate-to-job picture for one decision
+    tags(values)              a row of small labels, for skills
+    countries(codes)          a row of country names
+    checkForm(...)            the "pick a candidate and a job" form
+    countryOptions            suggestions for a country-code text box
+    resultRows(...)           a list of assessments with their reasons
+-->
+<body>
+
+<span th:fragment="badge(outcome)" class="badge" th:classappend="'badge--' + ${outcome.cssClass}">
+    <span class="badge__symbol" aria-hidden="true" th:text="${outcome.symbol}">✓</span>
+    <span class="badge__label" th:text="${outcome.label}">Eligible</span>
+</span>
+
+<ul th:fragment="reasons(reasons)" class="reasons">
+    <li th:each="reason : ${reasons}">
+        <span class="reasons__rule" th:if="${reason.hasRule()}" th:text="${reason.rule}">Work authorization</span>
+        <span class="reasons__message" th:text="${reason.message}">Existing work rights are recorded for ES.</span>
+    </li>
+</ul>
+
+<!--
+  A candidate on the left, a job on the right and a border between them.
+  cssClass is eligible, conditional or ineligible and decides how far the line gets.
+-->
+<div th:fragment="crossing(from, fromNote, to, toNote, cssClass, symbol)"
+     class="crossing" th:classappend="'crossing--' + ${cssClass}" aria-hidden="true">
+    <div class="crossing__track">
+        <span class="crossing__dot"></span>
+        <span class="crossing__near"></span>
+        <span class="crossing__border"></span>
+        <span class="crossing__far"></span>
+        <span class="crossing__dot crossing__dot--job" th:text="${symbol}">✓</span>
+    </div>
+    <div class="crossing__labels">
+        <span>
+            <strong th:text="${from}">Candidate</strong>
+            <small th:if="${fromNote}" th:text="${fromNote}">Citizen of Spain</small>
+        </span>
+        <span>
+            <strong th:text="${to}">Job</strong>
+            <small th:if="${toNote}" th:text="${toNote}">Spain</small>
+        </span>
+    </div>
+</div>
+
+<span th:fragment="tags(values)" class="tags">
+    <span class="tag" th:each="value : ${values}" th:text="${value}">Java</span>
+    <span class="none" th:if="${#lists.isEmpty(values)}">None</span>
+</span>
+
+<span th:fragment="countries(codes)" class="tags">
+    <span class="tag" th:each="code : ${codes}" th:text="${@countries.label(code)}">Spain (ES)</span>
+    <span class="none" th:if="${#lists.isEmpty(codes)}">None</span>
+</span>
+
+<form th:fragment="checkForm(candidateId, jobId, candidateMissing, jobMissing)"
+      class="check-form" th:action="@{/assessment}" method="get">
+    <div class="field">
+        <label for="candidateId">Candidate</label>
+        <select id="candidateId" name="candidateId" required
+                th:classappend="${candidateMissing} ? 'is-invalid'"
+                th:attr="aria-describedby=${candidateMissing} ? 'candidateId-error'">
+            <option value="">Choose a candidate</option>
+            <option th:each="candidate : ${candidates}" th:value="${candidate.id}"
+                    th:text="${candidate.fullName}" th:selected="${candidate.id == candidateId}">Lucia Martin</option>
+        </select>
+        <p class="field__error" id="candidateId-error" th:if="${candidateMissing}">Choose a candidate to check.</p>
+    </div>
+    <div class="field">
+        <label for="jobId">Job</label>
+        <select id="jobId" name="jobId" required
+                th:classappend="${jobMissing} ? 'is-invalid'"
+                th:attr="aria-describedby=${jobMissing} ? 'jobId-error'">
+            <option value="">Choose a job</option>
+            <option th:each="job : ${jobs}" th:value="${job.id}"
+                    th:text="${job.title} + ', ' + ${job.employer} + ' (' + ${job.country} + ')'"
+                    th:selected="${job.id == jobId}">Junior Java Developer, Retiro Software (ES)</option>
+        </select>
+        <p class="field__error" id="jobId-error" th:if="${jobMissing}">Choose a job to check against.</p>
+    </div>
+    <button class="button" type="submit">Check eligibility</button>
+</form>
+
+<datalist th:fragment="countryOptions" id="country-options">
+    <option th:each="country : ${@countries.all()}" th:value="${country.code}" th:label="${country.name}"></option>
+</datalist>
+
+<!--
+  One row per assessment. showJob is true on a candidate's page (rows are jobs)
+  and false on a job's page (rows are candidates).
+-->
+<ol th:fragment="resultRows(assessments, showJob)" class="results">
+    <li class="result" th:each="assessment : ${assessments}"
+        th:classappend="'result--' + ${assessment.outcome.cssClass}">
+        <div class="result__decision">
+            <span th:replace="~{fragments/parts :: badge(${assessment.outcome})}"></span>
+        </div>
+        <div class="result__body">
+            <h3 class="result__title" th:if="${showJob}">
+                <a th:href="@{/jobs/{id}(id=${assessment.jobId})}" th:text="${assessment.jobTitle}">Junior Java Developer</a>
+            </h3>
+            <p class="result__meta" th:if="${showJob}"
+               th:text="${assessment.employer} + ', ' + ${@countries.name(assessment.country)}">Retiro Software, Spain</p>
+            <h3 class="result__title" th:unless="${showJob}">
+                <a th:href="@{/candidates/{id}(id=${assessment.candidateId})}" th:text="${assessment.candidateName}">Lucia Martin</a>
+            </h3>
+            <ul th:replace="~{fragments/parts :: reasons(${assessment.reasons})}"></ul>
+            <p class="result__more">
+                <a th:href="@{/assessment(candidateId=${assessment.candidateId}, jobId=${assessment.jobId})}">Open this check</a>
+            </p>
+        </div>
+    </li>
+</ol>
+
+</body>
+</html>

@@ -1,0 +1,898 @@
+/*
+  Borderless interface styles.
+  The colours and the heavy sans-serif headings follow the project slides:
+  warm paper background, navy ink, teal for "go", amber for "wait", red for "stop".
+*/
+
+:root {
+    --paper: #f5f3ee;
+    --surface: #ffffff;
+    --ink: #10243e;
+    --muted: #55636f;
+    --line: #c2ccca;
+    --teal: #00786c;
+    --teal-wash: #dceae6;
+    --amber: #8c5708;
+    --amber-wash: #f4e7cf;
+    --red: #a2433b;
+    --red-wash: #f4dfdc;
+
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --measure: 62ch;
+    --gutter: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+}
+
+h1 {
+    font-size: clamp(2.25rem, 5.2vw, 3.75rem);
+    letter-spacing: -0.03em;
+}
+
+h2 {
+    font-size: 1.625rem;
+}
+
+h3 {
+    font-size: 1.1875rem;
+}
+
+p {
+    margin: 0;
+    max-width: var(--measure);
+}
+
+a {
+    color: var(--teal);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+}
+
+.none {
+    color: var(--muted);
+}
+
+/* ---------- top bar and footer ---------- */
+
+.skip-link {
+    position: absolute;
+    left: -100rem;
+    padding: 0.5rem 1rem;
+    background: var(--ink);
+    color: #fff;
+}
+
+.skip-link:focus {
+    left: var(--gutter);
+    top: 0.5rem;
+    z-index: 1;
+}
+
+.site-header {
+    border-bottom: 1px solid var(--line);
+}
+
+.site-header__inner,
+.site-footer__inner,
+.page {
+    width: 100%;
+    max-width: 70rem;
+    margin: 0 auto;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+}
+
+.site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-top: 1.1rem;
+    padding-bottom: 1.1rem;
+}
+
+.wordmark {
+    color: var(--teal);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+}
+
+.site-nav a {
+    padding: 0.2rem 0;
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+}
+
+.site-nav a:hover,
+.site-nav a.is-current {
+    border-bottom-color: var(--teal);
+}
+
+.site-footer {
+    margin-top: auto;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-top: 1.25rem;
+    padding-bottom: 1.5rem;
+}
+
+/* ---------- page frame ---------- */
+
+.page {
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+    padding-bottom: 4rem;
+}
+
+.page--narrow {
+    max-width: 44rem;
+}
+
+.page-title {
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.page-title--with-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.back {
+    margin-bottom: 0.75rem;
+    font-size: 0.9375rem;
+}
+
+.section {
+    margin-top: 3.5rem;
+}
+
+.section > h2 {
+    margin-bottom: 1.25rem;
+}
+
+.section__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 2.5rem 4rem;
+}
+
+.lead {
+    font-size: 1.25rem;
+    color: var(--muted);
+}
+
+.empty {
+    padding: 1.25rem 1.5rem;
+    background: var(--teal-wash);
+    max-width: none;
+}
+
+.notice {
+    max-width: none;
+    margin-bottom: 1.5rem;
+    padding: 0.85rem 1.25rem;
+    background: var(--teal);
+    color: #fff;
+    font-weight: 700;
+}
+
+/* ---------- buttons and forms ---------- */
+
+.button {
+    display: inline-block;
+    padding: 0.7rem 1.3rem;
+    border: 2px solid var(--teal);
+    border-radius: 2px;
+    background: var(--teal);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+}
+
+.button--quiet {
+    background: transparent;
+    color: var(--teal);
+}
+
+.button--quiet:hover {
+    color: #fff;
+}
+
+.field {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.field label {
+    font-weight: 700;
+}
+
+.field__hint {
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.field__error {
+    color: var(--red);
+    font-weight: 700;
+}
+
+.field__error::first-letter {
+    text-transform: uppercase;
+}
+
+input[type="text"],
+select {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--muted);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+}
+
+select {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+        linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+    background-position: calc(100% - 1.1rem) 55%, calc(100% - 0.75rem) 55%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+}
+
+input.is-invalid,
+select.is-invalid {
+    border: 2px solid var(--red);
+}
+
+.form {
+    display: grid;
+    gap: 1.6rem;
+}
+
+.field--short input {
+    max-width: 9rem;
+}
+
+.field--check {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.field--check input {
+    width: 1.35rem;
+    height: 1.35rem;
+    accent-color: var(--teal);
+}
+
+.form__problem {
+    max-width: none;
+    padding: 0.85rem 1.25rem;
+    border-left: 6px solid var(--red);
+    background: var(--red-wash);
+    font-weight: 700;
+}
+
+.form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 0.5rem;
+}
+
+/* The "pick a candidate and a job" form, on the home page and the check page. */
+.check-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+    gap: 1rem 1.25rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.check-form .button {
+    align-self: end;
+    justify-self: start;
+    /* Lines the button up with the drop-downs, which sit under a label. */
+    margin-top: 1.95rem;
+}
+
+.filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.filter label {
+    font-weight: 700;
+}
+
+.filter select {
+    width: auto;
+    min-width: 14rem;
+}
+
+.filter .button {
+    padding: 0.55rem 1rem;
+}
+
+/* ---------- home page ---------- */
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 3rem 4rem;
+}
+
+.hero__text {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.hero__picture {
+    padding: 1rem 0;
+}
+
+/* In the hero the form is one narrow column, so the fields stack. */
+.hero .check-form {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.hero .check-form .button {
+    margin-top: 0.25rem;
+}
+
+.outcomes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1.5rem 2.5rem;
+}
+
+.outcome {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 4px solid var(--teal);
+}
+
+.outcome--conditional {
+    border-top-color: var(--amber);
+}
+
+.outcome--ineligible {
+    border-top-color: var(--red);
+}
+
+.link-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.link-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.15rem 1.5rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.link-list a {
+    font-weight: 700;
+}
+
+.link-list span {
+    color: var(--muted);
+}
+
+/* ---------- decision label ---------- */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--teal);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.badge__symbol {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-size: 1.15rem;
+}
+
+.badge--conditional {
+    color: var(--amber);
+}
+
+.badge--conditional .badge__symbol {
+    background: var(--amber);
+}
+
+.badge--ineligible {
+    color: var(--red);
+}
+
+.badge--ineligible .badge__symbol {
+    background: var(--red);
+}
+
+/* ---------- the border crossing: candidate, border, job ---------- */
+
+.crossing {
+    --stroke: var(--teal);
+    --dot: 4.25rem;
+}
+
+.crossing__track {
+    display: flex;
+    align-items: center;
+    height: 7rem;
+}
+
+.crossing__dot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--dot);
+    height: var(--dot);
+    border: 3px solid var(--teal);
+    border-radius: 50%;
+    background: var(--surface);
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.crossing__dot--job {
+    border-color: var(--stroke);
+    background: var(--stroke);
+}
+
+.crossing__near,
+.crossing__far {
+    position: relative;
+    flex: 1;
+    height: 3px;
+    background: var(--teal);
+}
+
+/* The border itself: a dashed line the path has to get across. */
+.crossing__border {
+    flex: none;
+    align-self: stretch;
+    width: 0;
+    border-left: 2px dashed var(--muted);
+}
+
+/* Eligible: the line runs straight through and ends in an arrow at the job. */
+.crossing__far::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    border: 0.45rem solid transparent;
+    border-left-color: var(--stroke);
+    border-right-width: 0;
+    transform: translateY(-50%);
+}
+
+.crossing__far {
+    margin-right: 0.35rem;
+    background: var(--stroke);
+}
+
+/* Conditional: across the border the line is only dashed, pending the visa. */
+.crossing--conditional {
+    --stroke: var(--amber);
+}
+
+.crossing--conditional .crossing__far {
+    background: repeating-linear-gradient(to right, var(--amber) 0 0.6rem, transparent 0.6rem 1.1rem);
+}
+
+/* Ineligible: the line stops at the border. */
+.crossing--ineligible {
+    --stroke: var(--red);
+}
+
+.crossing--ineligible .crossing__near::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    top: 50%;
+    width: 4px;
+    height: 1.6rem;
+    background: var(--red);
+    transform: translateY(-50%);
+}
+
+.crossing--ineligible .crossing__far {
+    background: none;
+}
+
+.crossing--ineligible .crossing__far::after {
+    display: none;
+}
+
+.crossing__labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+.crossing__labels span {
+    display: grid;
+    gap: 0.1rem;
+    max-width: 46%;
+}
+
+.crossing__labels span:last-child {
+    text-align: right;
+}
+
+.crossing__labels small {
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+/* ---------- the decision on the check page ---------- */
+
+.verdict {
+    --tone: var(--teal);
+    --wash: var(--teal-wash);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 3.5rem;
+    margin-top: 2.5rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-top: 6px solid var(--tone);
+    background: var(--surface);
+}
+
+.verdict--conditional {
+    --tone: var(--amber);
+    --wash: var(--amber-wash);
+}
+
+.verdict--ineligible {
+    --tone: var(--red);
+    --wash: var(--red-wash);
+}
+
+.verdict .crossing {
+    grid-column: 1 / -1;
+}
+
+.verdict__text {
+    align-self: start;
+    padding: 1.5rem;
+    background: var(--wash);
+}
+
+.verdict__status {
+    color: var(--tone);
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    letter-spacing: -0.025em;
+}
+
+.verdict__summary {
+    margin-top: 0.5rem;
+    font-size: 1.25rem;
+}
+
+.verdict__why h3 {
+    margin-bottom: 0.25rem;
+}
+
+.reasons {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reasons li {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 0.1rem 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.reasons li:last-child {
+    border-bottom: 0;
+}
+
+.reasons__rule {
+    font-weight: 700;
+}
+
+.reasons__message:only-child {
+    grid-column: 1 / -1;
+}
+
+/* ---------- facts about one candidate or one job ---------- */
+
+.facts {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    margin: 0;
+}
+
+.facts dt,
+.facts dd {
+    margin: 0;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.facts dt {
+    color: var(--muted);
+}
+
+.facts--wide {
+    max-width: 44rem;
+}
+
+.tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.tag {
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--surface);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+}
+
+/* ---------- lists of results ---------- */
+
+.summary {
+    max-width: none;
+    margin-bottom: 0.5rem;
+    color: var(--muted);
+}
+
+.summary__count {
+    font-weight: 700;
+}
+
+.summary__count--eligible {
+    color: var(--teal);
+}
+
+.summary__count--conditional {
+    color: var(--amber);
+}
+
+.summary__count--ineligible {
+    color: var(--red);
+}
+
+.results {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+}
+
+.result {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 0.75rem 2rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.result__title a {
+    color: var(--ink);
+}
+
+.result__meta {
+    margin-top: 0.2rem;
+    color: var(--muted);
+}
+
+.result .reasons {
+    margin-top: 0.6rem;
+}
+
+.result .reasons li {
+    padding: 0.35rem 0;
+    border-bottom: 0;
+}
+
+.result__more {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+}
+
+/* ---------- tables ---------- */
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.table th,
+.table td {
+    padding: 0.9rem 1.5rem 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+}
+
+.table thead th {
+    padding-top: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.table tbody th {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- error page ---------- */
+
+.error-page {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    padding: 2rem 0;
+}
+
+.error-page__status {
+    color: var(--red);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 52rem) {
+    .hero,
+    .verdict {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero__picture {
+        order: -1;
+    }
+
+    .result {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 34rem) {
+    .reasons li,
+    .facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .facts dt {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .check-form .button {
+        margin-top: 0;
+    }
+
+    .crossing {
+        --dot: 3.25rem;
+    }
+}
