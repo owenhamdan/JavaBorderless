@@ -168,9 +168,10 @@ A person in a browser never sees JSON or a stack trace. `PageExceptionHandler` (
 | Unknown candidate or job id (`ResourceNotFoundException`) | 404 page naming the missing record |
 | An id that is not a number, for example `/candidates/abc` | 400 page |
 | An address that does not exist | 404 page; under `/api` it stays a JSON error |
+| A real address used with the wrong HTTP method, for example `DELETE /candidates/1` | 405 page with an `Allow` header; under `/api` it stays a JSON error |
 | Anything unexpected | 500 page; the details are logged, not shown |
 
-Text typed by users is always HTML-escaped by Thymeleaf.
+Text typed by users is always HTML-escaped by Thymeleaf. Every page is sent as `text/html`, whatever the address ends with (`PageViewConfig`).
 
 ### Tests (role 04)
 
@@ -178,15 +179,16 @@ Run `mvn test`. The interface adds three kinds of test:
 
 | Kind | Classes | What they show |
 | --- | --- | --- |
-| Unit tests, no Spring | `ListInputTest`, `CandidateFormTest`, `JobFormTest`, `FormValidatorTest`, `OutcomeTest`, `ReasonViewTest`, `AssessmentViewTest`, `OutcomeSummaryTest`, `CountriesTest`, `PageExceptionHandlerTest`, `UnknownPageHandlerTest` | The logic of each class on its own: parsing, validation messages, sorting, status mapping, which exception gives which error page |
+| Unit tests, no Spring | `ListInputTest`, `CandidateFormTest`, `JobFormTest`, `FormValidatorTest`, `OutcomeTest`, `ReasonViewTest`, `AssessmentViewTest`, `OutcomeSummaryTest`, `CountriesTest`, `PageViewConfigTest`, `PageExceptionHandlerTest`, `UnknownPageHandlerTest` | The logic of each class on its own: parsing, validation messages, sorting, status mapping, which exception gives which error page |
 | Unit tests with Mockito | `AssessmentPageControllerTest`, `CandidatePageControllerTest`, `JobPageControllerTest` | Each controller's decisions with mocked services: redirect after saving, 400 and 409 handling, nothing saved when the form is invalid |
-| Integration tests | `WebInterfaceTest`, `UserJourneyTest`, `FullStackIntegrationTest` | The parts working together, described below |
+| Integration tests | `WebInterfaceTest`, `WebEdgeCaseTest`, `UserJourneyTest`, `FullStackIntegrationTest` | The parts working together, described below |
 
 - `WebInterfaceTest` sends requests through MockMvc and renders the real templates on the real H2 database. It checks all nine pairs of seed candidates and jobs, every form path and every error page.
+- `WebEdgeCaseTest` covers the awkward cases the same way: addresses typed by hand, wrong HTTP methods, input at the length limits, untidy lists and text that tries to inject HTML. Each one must give a clear page and save nothing bad.
 - `UserJourneyTest` uses HtmlUnit as a browser: it follows links, fills in the real HTML forms and reads the result. A field name that does not match its controller fails here.
 - `FullStackIntegrationTest` starts the application on a free port and uses real HTTP. It checks that the page and the REST API give the same decision for every seed pair, and that a candidate added on a page can be read through the API and assessed against a job added through the API.
 
-The first two are rolled back after each test. The third commits over real HTTP, so it deletes what it created.
+The first three are rolled back after each test. The last one commits over real HTTP, so it deletes what it created.
 
 ## Deployment (role 03)
 
