@@ -1,5 +1,7 @@
 package com.borderless.integration;
 
+import com.borderless.support.UnrestrictedHttpTestConfig;
+import org.springframework.context.annotation.Import;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
@@ -32,7 +34,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +44,7 @@ import org.springframework.transaction.annotation.Transactional;
  * services, the eligibility engine, JPA and H2, and the Thymeleaf template is rendered.
  * Each test is rolled back, so the seed data stays the same for the other tests.
  */
+@Import(UnrestrictedHttpTestConfig.class)
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional

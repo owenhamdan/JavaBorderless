@@ -30,6 +30,9 @@
             <a th:href="@{/jobs}"
                th:classappend="${current == 'jobs'} ? 'is-current'"
                th:attr="aria-current=${current == 'jobs'} ? 'page'">Jobs</a>
+            <form method="post" th:action="@{/logout}">
+                <button class="site-nav__logout" type="submit">Sign out</button>
+            </form>
         </nav>
     </div>
 </header>

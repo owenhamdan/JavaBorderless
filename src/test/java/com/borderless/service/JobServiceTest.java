@@ -88,7 +88,7 @@ class JobServiceTest {
         CreateJobRequest request = new CreateJobRequest(
                 " Java Intern ", " Lisbon Labs ", "pt", false, Set.of(" Java "));
         when(repository.findByTitle("Java Intern")).thenReturn(Optional.empty());
-        when(repository.save(any(JobPosting.class))).thenAnswer(call -> call.getArgument(0));
+        when(repository.saveAndFlush(any(JobPosting.class))).thenAnswer(call -> call.getArgument(0));
 
         // Act
         JobPosting result = jobService.create(request);
@@ -110,6 +110,6 @@ class JobServiceTest {
 
         // Act + Assert
         assertThrows(DuplicateResourceException.class, () -> jobService.create(request));
-        verify(repository, never()).save(any());
+        verify(repository, never()).saveAndFlush(any());
     }
 }

@@ -1,5 +1,7 @@
 package com.borderless.integration;
 
+import com.borderless.support.UnrestrictedHttpTestConfig;
+import org.springframework.context.annotation.Import;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,7 +24,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.htmlunit.MockMvcWebClientBuilder;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  * application through MockMvc, so a mismatch between a template and its controller fails here.
  * Each test is rolled back.
  */
+@Import(UnrestrictedHttpTestConfig.class)
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -99,7 +102,7 @@ class UserJourneyTest {
         HtmlPage list = open("/candidates");
         HtmlPage formPage = link(list, "Add a candidate").click();
 
-        HtmlForm form = formPage.getForms().get(0);
+        HtmlForm form = formPage.querySelector("main form");
         type(form, "fullName", "Ana Silva");
         type(form, "citizenship", "pt");
         type(form, "workRights", "PT");
@@ -131,7 +134,7 @@ class UserJourneyTest {
     void employerAddsAJobThroughTheFormAndSeesWhoCanTakeIt() throws IOException {
         HtmlPage formPage = link(open("/jobs"), "Add a job").click();
 
-        HtmlForm form = formPage.getForms().get(0);
+        HtmlForm form = formPage.querySelector("main form");
         type(form, "title", "Java Intern");
         type(form, "employer", "Madrid Labs");
         type(form, "country", "ES");
@@ -147,7 +150,7 @@ class UserJourneyTest {
 
     @Test
     void tickingSponsorshipOnTheJobFormChangesTheDecisionForACandidateWithAVisaPathway() throws IOException {
-        HtmlForm form = open("/jobs/new").getForms().get(0);
+        HtmlForm form = open("/jobs/new").querySelector("main form");
         type(form, "title", "Java Intern");
         type(form, "employer", "Madrid Labs");
         type(form, "country", "ES");
@@ -163,7 +166,7 @@ class UserJourneyTest {
 
     @Test
     void formKeepsWhatWasTypedAndMarksTheProblems_whenTheInputIsInvalid() throws IOException {
-        HtmlForm form = open("/candidates/new").getForms().get(0);
+        HtmlForm form = open("/candidates/new").querySelector("main form");
         type(form, "citizenship", "Spain");
         type(form, "workRights", "ES, Germany");
         type(form, "skills", "Java");
@@ -177,7 +180,7 @@ class UserJourneyTest {
                 "must be a two-letter country code, for example ES",
                 "'Germany' must be a two-letter country code, for example ES"),
                 texts(again, ".field__error"));
-        HtmlForm shownAgain = again.getForms().get(0);
+        HtmlForm shownAgain = again.querySelector("main form");
         assertEquals("Spain", shownAgain.<HtmlTextInput>getInputByName("citizenship").getValue());
         assertEquals("ES, Germany", shownAgain.<HtmlTextInput>getInputByName("workRights").getValue());
         assertEquals("Java", shownAgain.<HtmlTextInput>getInputByName("skills").getValue());
@@ -194,7 +197,7 @@ class UserJourneyTest {
 
     @Test
     void addingACandidateWhoseNameIsTakenExplainsTheConflictOnTheForm() throws IOException {
-        HtmlForm form = open("/candidates/new").getForms().get(0);
+        HtmlForm form = open("/candidates/new").querySelector("main form");
         type(form, "fullName", "Lucia Martin");
         type(form, "citizenship", "ES");
         HtmlPage again = submit(form);

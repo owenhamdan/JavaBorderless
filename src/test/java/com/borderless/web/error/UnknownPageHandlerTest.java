@@ -109,6 +109,6 @@ class UnknownPageHandlerTest {
     }
 
     private static NoResourceFoundException notFound(String path) {
-        return new NoResourceFoundException(HttpMethod.GET, path, path.substring(1));
+        return new NoResourceFoundException(HttpMethod.GET, path.substring(1));
     }
 }

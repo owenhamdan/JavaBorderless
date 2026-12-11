@@ -5,6 +5,7 @@ import com.borderless.exception.CandidateNotFoundException;
 import com.borderless.exception.DuplicateResourceException;
 import com.borderless.persistence.CandidateProfile;
 import com.borderless.persistence.CandidateProfileRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +48,13 @@ public class CandidateService {
                 InputCleaner.countryCodes(request.workRights()),
                 InputCleaner.countryCodes(request.visaPathways()),
                 InputCleaner.skills(request.skills()));
-        return candidates.save(profile);
+        try {
+            return candidates.saveAndFlush(profile);
+        } catch (DataIntegrityViolationException ex) {
+            if (DuplicateResourceException.isUniqueViolation(ex)) {
+                throw new DuplicateResourceException("Candidate", "full name", fullName);
+            }
+            throw ex;
+        }
     }
 }

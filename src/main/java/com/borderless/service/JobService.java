@@ -5,6 +5,7 @@ import com.borderless.exception.DuplicateResourceException;
 import com.borderless.exception.JobNotFoundException;
 import com.borderless.persistence.JobPosting;
 import com.borderless.persistence.JobPostingRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +52,13 @@ public class JobService {
                 InputCleaner.countryCode(request.country()),
                 request.sponsors(),
                 InputCleaner.skills(request.requiredSkills()));
-        return jobs.save(job);
+        try {
+            return jobs.saveAndFlush(job);
+        } catch (DataIntegrityViolationException ex) {
+            if (DuplicateResourceException.isUniqueViolation(ex)) {
+                throw new DuplicateResourceException("Job", "title", title);
+            }
+            throw ex;
+        }
     }
 }

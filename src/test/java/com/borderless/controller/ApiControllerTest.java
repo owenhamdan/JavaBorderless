@@ -1,5 +1,7 @@
 package com.borderless.controller;
 
+import com.borderless.support.UnrestrictedHttpTestConfig;
+import org.springframework.context.annotation.Import;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.hasItem;
@@ -16,7 +18,7 @@ import com.borderless.persistence.JobPostingRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Sends real HTTP requests (through MockMvc) to the controllers and checks the JSON.
  * Each test is rolled back, so the seed data stays the same for other tests.
  */
+@Import(UnrestrictedHttpTestConfig.class)
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional

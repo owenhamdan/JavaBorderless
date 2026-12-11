@@ -1,5 +1,7 @@
 package com.borderless.integration;
 
+import com.borderless.support.UnrestrictedHttpTestConfig;
+import org.springframework.context.annotation.Import;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,6 +38,7 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
  * <p>Requests are committed here (there is no test transaction across HTTP), so everything
  * a test creates is deleted again afterwards.
  */
+@Import(UnrestrictedHttpTestConfig.class)
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class FullStackIntegrationTest {
 

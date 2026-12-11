@@ -78,14 +78,14 @@ class CandidateServiceTest {
         CreateCandidateRequest request = new CreateCandidateRequest(
                 "  Ana Silva ", " pt ", Set.of("pt"), Set.of(" es"), Set.of(" Java "));
         when(repository.findByFullName("Ana Silva")).thenReturn(Optional.empty());
-        when(repository.save(any(CandidateProfile.class))).thenAnswer(call -> call.getArgument(0));
+        when(repository.saveAndFlush(any(CandidateProfile.class))).thenAnswer(call -> call.getArgument(0));
         ArgumentCaptor<CandidateProfile> saved = ArgumentCaptor.forClass(CandidateProfile.class);
 
         // Act
         candidateService.create(request);
 
         // Assert
-        verify(repository).save(saved.capture());
+        verify(repository).saveAndFlush(saved.capture());
         assertEquals("Ana Silva", saved.getValue().getFullName());
         assertEquals("PT", saved.getValue().getCitizenship());
         assertEquals(Set.of("PT"), saved.getValue().getWorkRights());
@@ -98,7 +98,7 @@ class CandidateServiceTest {
         // Arrange
         CreateCandidateRequest request = new CreateCandidateRequest("Ana Silva", "PT", null, null, null);
         when(repository.findByFullName("Ana Silva")).thenReturn(Optional.empty());
-        when(repository.save(any(CandidateProfile.class))).thenAnswer(call -> call.getArgument(0));
+        when(repository.saveAndFlush(any(CandidateProfile.class))).thenAnswer(call -> call.getArgument(0));
 
         // Act
         CandidateProfile result = candidateService.create(request);
@@ -120,6 +120,6 @@ class CandidateServiceTest {
         DuplicateResourceException ex = assertThrows(DuplicateResourceException.class,
                 () -> candidateService.create(request));
         assertEquals("Candidate with full name 'Lucia Martin' already exists", ex.getMessage());
-        verify(repository, never()).save(any());
+        verify(repository, never()).saveAndFlush(any());
     }
 }
