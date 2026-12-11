@@ -4,3 +4,7 @@ target/
 # IDE and OS files
 *.iml
 .DS_Store
+
+# Local deployment settings and secrets
+.vercel
+.env*
