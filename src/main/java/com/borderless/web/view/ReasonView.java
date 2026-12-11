@@ -14,7 +14,8 @@ public record ReasonView(String rule, String message) {
     public static ReasonView parse(String reason) {
         String text = Objects.requireNonNull(reason, "reason").strip();
         int split = text.indexOf(SEPARATOR);
-        if (split <= 0 || split + SEPARATOR.length() >= text.length()) {
+        // The text is stripped, so it cannot end with the separator: something always follows it.
+        if (split <= 0) {
             return new ReasonView("", text);
         }
         return new ReasonView(text.substring(0, split), text.substring(split + SEPARATOR.length()));

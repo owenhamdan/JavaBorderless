@@ -29,6 +29,13 @@ class CountriesTest {
     }
 
     @Test
+    void nameAndLabel_showOnlyTheCode_forTheJdkPlaceholderCountry() {
+        // The JDK calls ZZ "Unknown Region"; a person should just see the code they typed.
+        assertEquals("ZZ", countries.name("zz"));
+        assertEquals("ZZ", countries.label("ZZ"));
+    }
+
+    @Test
     void label_showsNameAndCode() {
         assertEquals("Spain (ES)", countries.label("es"));
     }

@@ -6,7 +6,8 @@
 
 <main id="main" class="page">
     <section class="error-page">
-        <p class="error-page__status" th:if="${status}" th:text="${status}">404</p>
+        <!--/* 999 is Spring's placeholder for "no status": it appears when /error is opened directly. */-->
+        <p class="error-page__status" th:if="${status != null and status != 999}" th:text="${status}">404</p>
         <h1 th:text="${heading} ?: 'Something went wrong'">This page does not exist</h1>
         <p class="lead" th:text="${message} ?: 'Go back and try again.'">Check the address, or start again from the home page.</p>
         <p><a class="button" th:href="@{/}">Go to the home page</a></p>

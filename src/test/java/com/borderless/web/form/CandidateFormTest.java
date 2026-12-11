@@ -67,4 +67,20 @@ class CandidateFormTest {
         assertEquals("", form.getVisaPathways());
         assertEquals("", form.getSkills());
     }
+
+    @Test
+    void theFormKeepsExactlyWhatWasTyped_soThePageCanShowItAgainAfterAnError() {
+        CandidateForm form = new CandidateForm();
+        form.setFullName(" Ana Silva ");
+        form.setCitizenship("Portugal");
+        form.setWorkRights("PT, Spain");
+        form.setVisaPathways("GB,");
+        form.setSkills("Java,  SQL");
+
+        assertEquals(" Ana Silva ", form.getFullName());
+        assertEquals("Portugal", form.getCitizenship());
+        assertEquals("PT, Spain", form.getWorkRights());
+        assertEquals("GB,", form.getVisaPathways());
+        assertEquals("Java,  SQL", form.getSkills());
+    }
 }

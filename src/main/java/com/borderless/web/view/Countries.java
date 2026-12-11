@@ -23,11 +23,14 @@ public class Countries {
             .sorted(Comparator.comparing(Country::name))
             .toList();
 
+    /** The JDK's placeholder name for the code ZZ, which stands for "no real country". */
+    private static final String PLACEHOLDER_NAME = "Unknown Region";
+
     /** "ES" gives "Spain". A code the JDK does not know is returned unchanged. */
     public String name(String code) {
         String normalized = normalize(code);
         String name = new Locale("", normalized).getDisplayCountry(Locale.ENGLISH);
-        return name.isBlank() ? normalized : name;
+        return name.isBlank() || name.equals(PLACEHOLDER_NAME) ? normalized : name;
     }
 
     /** "ES" gives "Spain (ES)". A code the JDK does not know is shown on its own. */

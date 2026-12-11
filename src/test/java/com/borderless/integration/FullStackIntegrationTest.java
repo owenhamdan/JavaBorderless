@@ -212,6 +212,41 @@ class FullStackIntegrationTest {
         }
     }
 
+    @Test
+    void wrongHttpMethodIsHtmlForPeopleAndJsonForPrograms() throws Exception {
+        HttpResponse<String> page = send(HttpRequest.newBuilder(uri("/candidates/1")).DELETE());
+        HttpResponse<String> api = send(HttpRequest.newBuilder(uri("/api/candidates/1")).DELETE());
+
+        assertEquals(405, page.statusCode());
+        assertTrue(contentType(page).startsWith("text/html"), contentType(page));
+        assertTrue(page.body().contains("This page cannot be used that way"));
+        assertTrue(page.headers().firstValue("Allow").orElse("").contains("GET"));
+
+        assertEquals(405, api.statusCode());
+        assertTrue(contentType(api).startsWith("application/json"), contentType(api));
+    }
+
+    @Test
+    void errorPageIsLabelledAsHtml_evenWhenTheAddressEndsLikeAnotherKindOfFile() throws Exception {
+        for (String path : new String[] {"/css/missing.css", "/missing.js", "/candidates/1.json"}) {
+            HttpResponse<String> response = get(path);
+
+            assertTrue(response.statusCode() == 404 || response.statusCode() == 400, path);
+            assertTrue(contentType(response).startsWith("text/html"), path + " was " + contentType(response));
+            assertTrue(response.body().contains("Go to the home page"), path);
+        }
+    }
+
+    @Test
+    void openingTheErrorAddressDirectlyShowsTheErrorPageWithoutAMeaninglessNumber() throws Exception {
+        HttpResponse<String> response = send(HttpRequest.newBuilder(uri("/error")).header("Accept", "text/html").GET());
+
+        assertEquals(500, response.statusCode());
+        assertTrue(response.body().contains("Something went wrong"));
+        assertFalse(response.body().contains("999"));
+        assertFalse(response.body().contains("Exception"));
+    }
+
     // ---------- plain HTTP helpers ----------
 
     private HttpResponse<String> get(String path) throws IOException, InterruptedException {

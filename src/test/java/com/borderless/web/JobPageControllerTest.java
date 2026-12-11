@@ -114,6 +114,17 @@ class JobPageControllerTest {
     }
 
     @Test
+    void newJob_showsAnEmptyForm() {
+        Model model = new ExtendedModelMap();
+
+        String view = controller.newJob(model);
+
+        assertEquals("jobs/form", view);
+        JobForm form = assertInstanceOf(JobForm.class, model.getAttribute("jobForm"));
+        assertEquals("", form.getTitle());
+    }
+
+    @Test
     void create_savesTheJobAndRedirectsToItsPage_whenTheFormIsValid() {
         // Arrange
         JobForm form = form("Java Intern", "Lisbon Labs", "pt", true, "Java, Git");

@@ -2,6 +2,7 @@ package com.borderless.web.form;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.borderless.dto.CreateJobRequest;
 import java.util.Set;
@@ -51,5 +52,21 @@ class JobFormTest {
         assertEquals("", form.getCountry());
         assertEquals("", form.getRequiredSkills());
         assertFalse(form.isSponsors());
+    }
+
+    @Test
+    void theFormKeepsExactlyWhatWasTyped_soThePageCanShowItAgainAfterAnError() {
+        JobForm form = new JobForm();
+        form.setTitle(" Java Intern ");
+        form.setEmployer("Lisbon Labs");
+        form.setCountry("Portugal");
+        form.setSponsors(true);
+        form.setRequiredSkills("Java,  Git,");
+
+        assertEquals(" Java Intern ", form.getTitle());
+        assertEquals("Lisbon Labs", form.getEmployer());
+        assertEquals("Portugal", form.getCountry());
+        assertTrue(form.isSponsors());
+        assertEquals("Java,  Git,", form.getRequiredSkills());
     }
 }
