@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Add a job')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('jobs')}"></header>
+
+<main id="main" class="page page--narrow">
+    <h1 class="page-title">Add a job</h1>
+
+    <form class="form" th:action="@{/jobs}" th:object="${jobForm}" method="post" novalidate>
+        <p class="form__problem" role="alert" th:if="${#fields.hasAnyErrors()}">
+            The job was not saved. Fix the marked fields and try again.
+        </p>
+        <p class="field__error" th:each="problem : ${#fields.globalErrors()}" th:text="${problem}">Problem</p>
+
+        <div class="field">
+            <label for="title">Job title</label>
+            <input type="text" th:field="*{title}" maxlength="100" autocomplete="off" required
+                   th:errorclass="is-invalid">
+            <p class="field__error" th:each="problem : ${#fields.errors('title')}" th:text="${problem}">must not be blank</p>
+        </div>
+
+        <div class="field">
+            <label for="employer">Employer</label>
+            <input type="text" th:field="*{employer}" maxlength="100" autocomplete="off" required
+                   th:errorclass="is-invalid">
+            <p class="field__error" th:each="problem : ${#fields.errors('employer')}" th:text="${problem}">must not be blank</p>
+        </div>
+
+        <div class="field field--short">
+            <label for="country">Country</label>
+            <p class="field__hint" id="country-hint">Two-letter country code, for example ES for Spain.</p>
+            <input type="text" th:field="*{country}" list="country-options" autocomplete="off" required
+                   aria-describedby="country-hint" th:errorclass="is-invalid">
+            <p class="field__error" th:each="problem : ${#fields.errors('country')}" th:text="${problem}">must be a two-letter country code</p>
+        </div>
+
+        <div class="field field--check">
+            <input type="checkbox" th:field="*{sponsors}">
+            <label th:for="${#ids.prev('sponsors')}">The employer offers visa sponsorship for this job</label>
+            <p class="field__error" th:each="problem : ${#fields.errors('sponsors')}" th:text="${problem}">must be ticked or left empty</p>
+        </div>
+
+        <div class="field">
+            <label for="requiredSkills">Required skills</label>
+            <p class="field__hint" id="requiredSkills-hint">Separated by commas, for example Java, SQL.
+                Leave empty if the job needs no specific skills.</p>
+            <input type="text" th:field="*{requiredSkills}" autocomplete="off"
+                   aria-describedby="requiredSkills-hint" th:errorclass="is-invalid">
+            <p class="field__error" th:each="problem : ${#fields.errors('requiredSkills')}" th:text="${problem}">size must be between 0 and 50</p>
+        </div>
+
+        <div class="form__actions">
+            <button class="button" type="submit">Add job</button>
+            <a th:href="@{/jobs}">Cancel</a>
+        </div>
+
+        <datalist th:replace="~{fragments/parts :: countryOptions}"></datalist>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

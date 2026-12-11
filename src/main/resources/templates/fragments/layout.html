@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Shared page furniture. Each page pulls these fragments in with th:replace:
+    head(title)      the <head>, with the page title
+    header(current)  the top bar; current is 'check', 'candidates', 'jobs' or ''
+    notice           the confirmation shown once after something was added
+    footer           the bottom line
+-->
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Borderless'">Borderless</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/borderless.css}">
+</head>
+<body>
+
+<header class="site-header" th:fragment="header(current)">
+    <a class="skip-link" href="#main">Skip to the content</a>
+    <div class="site-header__inner">
+        <a class="wordmark" th:href="@{/}">Borderless</a>
+        <nav class="site-nav" aria-label="Main">
+            <a th:href="@{/assessment}"
+               th:classappend="${current == 'check'} ? 'is-current'"
+               th:attr="aria-current=${current == 'check'} ? 'page'">Check eligibility</a>
+            <a th:href="@{/candidates}"
+               th:classappend="${current == 'candidates'} ? 'is-current'"
+               th:attr="aria-current=${current == 'candidates'} ? 'page'">Candidates</a>
+            <a th:href="@{/jobs}"
+               th:classappend="${current == 'jobs'} ? 'is-current'"
+               th:attr="aria-current=${current == 'jobs'} ? 'page'">Jobs</a>
+        </nav>
+    </div>
+</header>
+
+<p class="notice" role="status" th:fragment="notice" th:if="${notice}" th:text="${notice}">Saved.</p>
+
+<footer class="site-footer" th:fragment="footer">
+    <div class="site-footer__inner">
+        <span>Borderless, an international employment eligibility engine.</span>
+        <span>Decisions are computed from the stored profile and job data. They are not legal advice.</span>
+    </div>
+</footer>
+
+</body>
+</html>

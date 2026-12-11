@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Candidates')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('candidates')}"></header>
+
+<main id="main" class="page">
+    <div class="page-title page-title--with-action">
+        <h1>Candidates</h1>
+        <a class="button" th:href="@{/candidates/new}">Add a candidate</a>
+    </div>
+
+    <p class="empty" th:if="${#lists.isEmpty(candidates)}">
+        No candidates yet. Add the first one to start checking jobs.
+    </p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(candidates)}">
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Citizenship</th>
+                <th scope="col">Can already work in</th>
+                <th scope="col">Visa pathways</th>
+                <th scope="col">Skills</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="candidate : ${candidates}">
+                <th scope="row">
+                    <a th:href="@{/candidates/{id}(id=${candidate.id})}" th:text="${candidate.fullName}">Lucia Martin</a>
+                </th>
+                <td th:text="${@countries.name(candidate.citizenship)}">Spain</td>
+                <td><span th:replace="~{fragments/parts :: countries(${candidate.workRights})}"></span></td>
+                <td><span th:replace="~{fragments/parts :: countries(${candidate.visaPathways})}"></span></td>
+                <td><span th:replace="~{fragments/parts :: tags(${candidate.skills})}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

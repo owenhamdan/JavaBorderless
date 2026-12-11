@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${job.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('jobs')}"></header>
+
+<main id="main" class="page">
+    <p th:replace="~{fragments/layout :: notice}"></p>
+
+    <p class="back"><a th:href="@{/jobs}">All jobs</a></p>
+    <h1 class="page-title" th:text="${job.title}">Junior Java Developer</h1>
+
+    <dl class="facts facts--wide">
+        <dt>Employer</dt>
+        <dd th:text="${job.employer}">Retiro Software</dd>
+        <dt>Country</dt>
+        <dd th:text="${@countries.label(job.country)}">Spain (ES)</dd>
+        <dt>Visa sponsorship</dt>
+        <dd th:text="${job.sponsors} ? 'Offered' : 'Not offered'">Offered</dd>
+        <dt>Required skills</dt>
+        <dd><span th:replace="~{fragments/parts :: tags(${job.requiredSkills})}"></span></dd>
+    </dl>
+
+    <section class="section" aria-labelledby="results-title">
+        <h2 id="results-title">Who can take this job</h2>
+
+        <p class="empty" th:if="${summary.total() == 0}">
+            There are no candidates to check yet. <a th:href="@{/candidates/new}">Add a candidate</a> to see a decision here.
+        </p>
+
+        <p class="summary" th:unless="${summary.total() == 0}">
+            <span th:text="${summary.total()} + (${summary.total() == 1} ? ' candidate checked: ' : ' candidates checked: ')">3 candidates checked: </span>
+            <span class="summary__count summary__count--eligible" th:text="${summary.eligible} + ' eligible'">1 eligible</span>,
+            <span class="summary__count summary__count--conditional" th:text="${summary.conditional} + ' conditionally eligible'">1 conditionally eligible</span>,
+            <span class="summary__count summary__count--ineligible" th:text="${summary.ineligible} + ' ineligible'">1 ineligible</span>.
+        </p>
+
+        <ol th:replace="~{fragments/parts :: resultRows(${assessments}, false)}"></ol>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

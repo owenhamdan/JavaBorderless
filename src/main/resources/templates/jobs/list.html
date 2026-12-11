@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Jobs')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('jobs')}"></header>
+
+<main id="main" class="page">
+    <div class="page-title page-title--with-action">
+        <h1>Jobs</h1>
+        <a class="button" th:href="@{/jobs/new}">Add a job</a>
+    </div>
+
+    <form class="filter" th:action="@{/jobs}" method="get" th:unless="${#lists.isEmpty(countriesWithJobs)}">
+        <label for="country">Country</label>
+        <select id="country" name="country">
+            <option value="">All countries</option>
+            <option th:each="code : ${countriesWithJobs}" th:value="${code}"
+                    th:text="${@countries.label(code)}" th:selected="${code == country}">Spain (ES)</option>
+        </select>
+        <button class="button button--quiet" type="submit">Show jobs</button>
+    </form>
+
+    <p class="empty" th:if="${#lists.isEmpty(jobs) and #strings.isEmpty(country)}">
+        No jobs yet. Add the first one to start checking candidates.
+    </p>
+    <p class="empty" th:if="${#lists.isEmpty(jobs) and !#strings.isEmpty(country)}">
+        <span th:text="'No jobs in ' + ${@countries.label(country)} + '.'">No jobs in Portugal (PT).</span>
+        <a th:href="@{/jobs}">Show all jobs</a>
+    </p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(jobs)}">
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">Job</th>
+                <th scope="col">Employer</th>
+                <th scope="col">Country</th>
+                <th scope="col">Visa sponsorship</th>
+                <th scope="col">Required skills</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="job : ${jobs}">
+                <th scope="row">
+                    <a th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}">Junior Java Developer</a>
+                </th>
+                <td th:text="${job.employer}">Retiro Software</td>
+                <td th:text="${@countries.name(job.country)}">Spain</td>
+                <td th:text="${job.sponsors} ? 'Offered' : 'Not offered'">Offered</td>
+                <td><span th:replace="~{fragments/parts :: tags(${job.requiredSkills})}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
