@@ -42,7 +42,7 @@ public class CandidateController {
     }
 
     /** Creates a candidate and returns 201 Created with a Location header. */
-    @PostMapping
+    @PostMapping(consumes = "application/json")
     public ResponseEntity<CandidateResponse> create(@Valid @RequestBody CreateCandidateRequest request) {
         CandidateProfile saved = candidateService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()

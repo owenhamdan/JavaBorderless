@@ -1,28 +1,31 @@
-# Borderless eligibility engine
+# Borderless
 
-This Java module implements the eligibility engine described on slides 3–6 of the Borderless project brief. It evaluates a candidate against one job and returns a status plus the reason produced by each rule. The input classes are immutable snapshots that the service can construct from its DTOs or persistence models.
+Borderless is a Java 21 Spring Boot application for checking a candidate's eligibility for a job before applying. It returns an explained decision based on the stored work rights, visa pathway, employer sponsorship, and required skills. The source repository is [sdl06/JavaBorderless](https://github.com/sdl06/JavaBorderless).
 
-## Build and test
+## Build and run
 
-With JDK 17 or newer and Maven installed, run `mvn verify`. The library is built at `target/borderless-eligibility-1.0.0.jar`.
+Install JDK 21 and Maven. From the project root run:
 
-## Service integration
-
-```java
-import com.borderless.eligibility.Candidate;
-import com.borderless.eligibility.EligibilityEngine;
-import com.borderless.eligibility.EligibilityResult;
-import com.borderless.eligibility.JobOpportunity;
-import java.util.Set;
-
-Candidate candidate = new Candidate("CA", Set.of(), Set.of("GB"), Set.of("Java"));
-JobOpportunity job = new JobOpportunity("GB", true, Set.of("Java"));
-
-EligibilityResult result = new EligibilityEngine().assess(candidate, job);
-// result.getStatus() is CONDITIONAL. result.getReasons() explains all three checks.
+```bash
+mvn clean package
+java -jar target/borderless-eligibility-1.0.0.jar
 ```
 
-Pass the same country identifier format to the candidate and job constructors. The engine trims and matches country and skill identifiers case-insensitively. Use empty sets when the relevant input has no entries. Citizenship is profile data. The caller supplies existing work rights and identified visa pathways for each destination. The country identifiers in the examples are test data.
+Open `http://localhost:8080`. The built-in H2 database loads three invented candidates and three jobs at startup. Restarting restores those fixtures and clears data from the previous run.
+
+| Username | Demo password | Permissions |
+| --- | --- | --- |
+| `candidate` | `candidate-demo` | Browse, assess and add candidate profiles |
+| `employer` | `employer-demo` | Browse, assess and add job postings |
+| `reviewer` | `reviewer-demo` | Browse and assess with read-only record access |
+
+The demo uses role-based permissions on a shared dataset of fictional records. The accounts are in memory. Role authorizes creation of a record type. All signed-in users can read the sample records. No record updates or deletions are exposed by the UI or API. Default credentials are for the demo. To override their passwords, use the `BORDERLESS_DEMO_CANDIDATE_PASSWORD`, `BORDERLESS_DEMO_EMPLOYER_PASSWORD`, and `BORDERLESS_DEMO_REVIEWER_PASSWORD` environment variables.
+
+Check Lucia Martin, Diego Ramirez, and Emma Clarke against Junior Java Developer to see eligible, conditional, and ineligible outcomes, respectively. Run `mvn test` for the JUnit 5 suite, then open `target/site/jacoco/index.html`.
+
+## Concurrent creation
+
+The service checks candidate names and job titles for duplicates before inserting. A database unique constraint on each field also rejects a simultaneous duplicate. The service translates that conflict to the same domain exception and HTTP 409 as a sequential duplicate. Assessments are read-only and remain available to every signed-in role.
 
 ## MVP decision rules
 
@@ -40,7 +43,7 @@ The default engine runs work authorization, sponsorship and qualifications in th
 
 ## REST API (role 03)
 
-Run the app with `mvn spring-boot:run`. It listens on `http://localhost:8080`, or on the port in the `PORT` environment variable. The H2 database is rebuilt from `data.sql` on every start, so the seed data has the same ids each time: candidates 1–3 (Lucia, Diego, Emma) and jobs 1–3 (Junior Java Developer, Data Analyst, Backend Engineer).
+The API uses HTTP Basic with the same demo accounts. Use the candidate account to create a profile, the employer account to post a job, and any signed-in role to run an assessment. The app reads the port from `PORT` when supplied. The H2 database is rebuilt from `data.sql` on every start, so the seed data has the same ids each time: candidates 1–3 (Lucia, Diego, Emma) and jobs 1–3 (Junior Java Developer, Data Analyst, Backend Engineer).
 
 | Method | Path | What it does | Success |
 | --- | --- | --- | --- |
@@ -56,7 +59,7 @@ Run the app with `mvn spring-boot:run`. It listens on `http://localhost:8080`, o
 Example assessment:
 
 ```bash
-curl -X POST http://localhost:8080/api/assessments \
+curl -u reviewer:reviewer-demo -X POST http://localhost:8080/api/assessments \
   -H 'Content-Type: application/json' \
   -d '{"candidateId": 2, "jobId": 1}'
 ```
@@ -77,7 +80,7 @@ curl -X POST http://localhost:8080/api/assessments \
 Create a candidate (the three lists are optional; country codes are two letters):
 
 ```bash
-curl -X POST http://localhost:8080/api/candidates \
+curl -u candidate:candidate-demo -X POST http://localhost:8080/api/candidates \
   -H 'Content-Type: application/json' \
   -d '{"fullName": "Ana Silva", "citizenship": "PT", "workRights": ["PT"], "visaPathways": ["ES"], "skills": ["Java"]}'
 ```
@@ -85,7 +88,7 @@ curl -X POST http://localhost:8080/api/candidates \
 Create a job (`sponsors` is required):
 
 ```bash
-curl -X POST http://localhost:8080/api/jobs \
+curl -u employer:employer-demo -X POST http://localhost:8080/api/jobs \
   -H 'Content-Type: application/json' \
   -d '{"title": "Java Intern", "employer": "Lisbon Labs", "country": "PT", "sponsors": false, "requiredSkills": ["Java"]}'
 ```
@@ -104,6 +107,7 @@ Services throw subclasses of `BorderlessException` when a business rule is broke
 
 | Status | When |
 | --- | --- |
+| 401 / 403 | Missing credentials or a role without permission for the operation |
 | 400 | Body fails validation, body is not valid JSON, or an id is not a number |
 | 404 | Unknown candidate or job id (`CandidateNotFoundException`, `JobNotFoundException`), or unknown URL |
 | 409 | A candidate with the same full name, or a job with the same title, already exists (`DuplicateResourceException`) |
@@ -127,7 +131,7 @@ Services throw subclasses of `BorderlessException` when a business rule is broke
 
 ## Web interface (role 04)
 
-Run the app with `mvn spring-boot:run` and open `http://localhost:8080`. The pages are plain server-rendered HTML (Thymeleaf templates and one stylesheet), so they work without JavaScript and need no build step.
+Open `http://localhost:8080` and sign in. The pages are plain server-rendered HTML (Thymeleaf templates and one stylesheet), so they work without JavaScript and need no build step.
 
 | Page | Address | What it does |
 | --- | --- | --- |
@@ -192,7 +196,7 @@ The first three are rolled back after each test. The last one commits over real 
 
 ## Deployment (role 03)
 
-The `Dockerfile` builds the jar with Maven and runs it on a Java 17 runtime image. Test it locally:
+The `Dockerfile` builds the jar with Maven and runs it on a Java 21 runtime image. Test it locally:
 
 ```bash
 docker build -t borderless-api .

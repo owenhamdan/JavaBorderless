@@ -896,3 +896,28 @@ select.is-invalid {
         --dot: 3.25rem;
     }
 }
+
+.site-nav__logout {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    padding: .45rem .6rem;
+}
+.site-nav__logout:hover {
+    text-decoration: underline;
+}
+
+.login-panel {
+    max-width: 34rem;
+    margin: 3rem auto;
+}
+.login-panel form {
+    display: grid;
+    gap: .75rem;
+    margin-top: 1.5rem;
+}
+.login-panel .button {
+    justify-self: start;
+}

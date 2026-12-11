@@ -39,7 +39,7 @@ public class JobController {
         return JobResponse.from(jobService.findById(id));
     }
 
-    @PostMapping
+    @PostMapping(consumes = "application/json")
     public ResponseEntity<JobResponse> create(@Valid @RequestBody CreateJobRequest request) {
         JobPosting saved = jobService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()

@@ -23,7 +23,7 @@ public class AssessmentController {
      * Assesses one candidate against one job.
      * Nothing is saved, so this returns 200 OK with the decision and its reasons.
      */
-    @PostMapping
+    @PostMapping(consumes = "application/json")
     public AssessmentResponse assess(@Valid @RequestBody AssessmentRequest request) {
         return AssessmentResponse.from(assessmentService.assess(request.candidateId(), request.jobId()));
     }

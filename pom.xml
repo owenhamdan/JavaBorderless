@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.0</version>
+        <version>3.5.8</version>
         <relativePath/>
     </parent>
 
@@ -18,7 +18,8 @@
     <description>International employment eligibility engine</description>
 
     <properties>
-        <java.version>17</java.version>
+        <java.version>21</java.version>
+        <junit-jupiter.version>5.14.1</junit-jupiter.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -39,7 +40,7 @@
         <!-- Role 03: REST controllers (Spring MVC + embedded Tomcat + JSON) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc</artifactId>
+            <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
         <!-- Role 03: request validation (@Valid, @NotBlank, ...) -->
@@ -54,6 +55,11 @@
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
         <!-- Tests: JUnit, AssertJ and Spring's test support -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -61,10 +67,9 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Role 03: MockMvc for controller tests -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
 
